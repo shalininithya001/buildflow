@@ -7,6 +7,8 @@ from sqlalchemy import engine_from_config, pool
 from api.core.config import settings
 from api.core.database import Base
 from api.modules.users.models import User
+from api.modules.auth.models import RefreshToken
+
 config = context.config
 
 if config.config_file_name is not None:

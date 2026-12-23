@@ -2,7 +2,7 @@ import logging
 
 from sqlalchemy.orm import Session
 
-from api.core.security import hash_password
+from api.core.security import hash_password, verify_password
 from api.modules.users.models import User
 from api.modules.users.repository import UserRepository
 
@@ -13,8 +13,13 @@ class EmailAlreadyRegisteredError(Exception):
     pass
 
 
+class InvalidCurrentPasswordError(Exception):
+    pass
+
+
 class UserService:
     def __init__(self, db: Session):
+        self.db = db
         self.repository = UserRepository(db)
 
     def register_user(
@@ -41,3 +46,46 @@ class UserService:
         logger.info("User registration successful | User ID: %s", user.id)
 
         return user
+
+    def update_profile(
+        self,
+        user_id: int,
+        full_name: str,
+        email: str,
+    ) -> User:
+        user = self.repository.get_by_id(user_id)
+
+        if not user:
+            raise ValueError("User not found")
+
+        existing_user = self.repository.get_by_email(email.lower())
+
+        if existing_user and existing_user.id != user_id:
+            raise EmailAlreadyRegisteredError("Email already registered")
+
+        user.full_name = full_name.strip()
+        user.email = email.lower()
+
+        self.db.commit()
+        self.db.refresh(user)
+
+        return user
+
+
+    def change_password(
+        self,
+        user_id: int,
+        current_password: str,
+        new_password: str,
+    ) -> None:
+        user = self.repository.get_by_id(user_id)
+
+        if not user:
+            raise ValueError("User not found")
+
+        if not verify_password(current_password, user.hashed_password):
+            raise InvalidCurrentPasswordError("Current password is incorrect")
+
+        user.hashed_password = hash_password(new_password)
+
+        self.db.commit()
