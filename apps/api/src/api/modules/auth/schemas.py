@@ -1,4 +1,3 @@
-
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
@@ -21,6 +20,7 @@ class UserResponse(BaseModel):
     id: int
     full_name: str
     email: EmailStr
+
 
 class UserLoginRequest(BaseModel):
     email: EmailStr

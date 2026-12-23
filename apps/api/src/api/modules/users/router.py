@@ -1,4 +1,3 @@
-
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
@@ -6,7 +5,6 @@ from fastapi import APIRouter, Depends
 from api.dependencies.auth import get_current_user
 from api.modules.auth.schemas import UserResponse
 from api.modules.users.models import User
-
 
 router = APIRouter(
     prefix="/users",

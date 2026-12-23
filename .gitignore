@@ -19,3 +19,7 @@ out/
 # OS
 .DS_Store
 Thumbs.db
+
+# Application logs
+apps/api/logs/
+*.log

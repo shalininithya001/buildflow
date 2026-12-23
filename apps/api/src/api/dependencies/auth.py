@@ -1,4 +1,3 @@
-
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, status
@@ -10,7 +9,6 @@ from api.core.jwt import verify_access_token
 from api.dependencies.database import get_db
 from api.modules.users.models import User
 from api.modules.users.repository import UserRepository
-
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -35,7 +33,7 @@ def get_current_user(
     try:
         user_id = verify_access_token(credentials.credentials)
     except InvalidTokenError:
-        raise credentials_exception
+        raise credentials_exception from None
 
     user_repository = UserRepository(db)
     user = user_repository.get_by_id(user_id)

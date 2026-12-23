@@ -1,17 +1,20 @@
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from api.core.config import settings
+from api.core.jwt import create_access_token
 from api.dependencies.database import get_db
-from api.modules.auth.schemas import UserRegisterRequest, UserResponse
+from api.modules.auth.schemas import (
+    TokenResponse,
+    UserLoginRequest,
+    UserRegisterRequest,
+    UserResponse,
+)
+from api.modules.auth.service import AuthService, InvalidCredentialsError
 from api.modules.users.service import (
     EmailAlreadyRegisteredError,
     UserService,
 )
-from api.core.config import settings
-from api.core.jwt import create_access_token
-from api.modules.auth.schemas import UserLoginRequest, TokenResponse
-from api.modules.auth.service import AuthService, InvalidCredentialsError
 
 router = APIRouter(
     prefix="/auth",
@@ -44,6 +47,7 @@ def register_user(
             status_code=status.HTTP_409_CONFLICT,
             detail=str(exc),
         ) from exc
+
 
 @router.post("/login", response_model=TokenResponse)
 def login_user(
