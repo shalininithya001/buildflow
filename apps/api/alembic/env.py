@@ -1,13 +1,10 @@
-
 from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-from api.core.config import settings
-from api.core.database import Base
-from api.modules.users.models import User
-from api.modules.auth.models import RefreshToken
+from alembic import context
+from buildflow.core.config import settings
+from buildflow.infrastructure.database.base import Base
 
 config = context.config
 
@@ -18,9 +15,7 @@ if config.config_file_name is not None:
 target_metadata = Base.metadata
 
 # Load database URL from application settings.
-database_url = settings.database_url.render_as_string(
-    hide_password=False
-)
+database_url = settings.database_url.render_as_string(hide_password=False)
 
 # Escape percent signs for Alembic's ConfigParser.
 config.set_main_option(

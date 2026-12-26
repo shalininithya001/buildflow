@@ -1,7 +1,7 @@
 [project]
-name = "api"
+name = "buildflow-api"
 version = "0.1.0"
-description = "Add your description here"
+description = "Backend API for BuildFlow"
 readme = "README.md"
 authors = [
     { name = "shalininithya001", email = "shalininithya001@gmail.com" }
@@ -19,21 +19,25 @@ dependencies = [
     "uvicorn[standard]>=0.58.0",
 ]
 
-[project.scripts]
-api = "api:main"
-
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
 
+[tool.uv.build-backend]
+module-name = "buildflow"
+module-root = "src"
+
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
     "ruff>=0.17.8",
 ]
 
 [tool.ruff]
 line-length = 88
 target-version = "py312"
+extend-exclude = ["alembic/versions"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
